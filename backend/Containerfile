@@ -87,6 +87,16 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
     CHAUDRON_PORT=8000
 
+# Debian security updates published since the base image was built. The
+# `python:3.14-slim-bookworm` tag is rebuilt on Python releases, not on every
+# Debian advisory, so a fix can sit in bookworm-security for weeks before it
+# reaches the tag; CI's Trivy gate (fixed HIGH/CRITICAL only) fails on exactly
+# that gap (CVE-2025-6020 in libpam-modules, December 2026). Upgrades only:
+# nothing is installed, and the package lists are dropped in the same layer.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Unprivileged account. A fixed UID/GID keeps rootless volume ownership stable
 # across rebuilds and across the host's subuid range.
 RUN groupadd --system --gid 10001 chaudron \
