@@ -19,6 +19,13 @@ from typing import Final
 _HEADER: Final = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n"
 
 
+# Text is written as latin-1 bytes, so the font must say so. A Type1 font with
+# no /Encoding falls back to the font's built-in StandardEncoding, where 0xE9 is
+# not "é" but "Ø": pypdf 6.16 and later apply that rule, as the PDF reference
+# requires. WinAnsiEncoding agrees with latin-1 on every accented letter used here.
+_FONT = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
+
+
 def _escape(text: str) -> bytes:
     """A PDF literal string: latin-1, with the three reserved bytes escaped."""
     out = text.encode("latin-1", "replace")
@@ -44,7 +51,7 @@ def build_pdf(
         objects.append(body)
         return len(objects)
 
-    font_number = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    font_number = add(_FONT)
 
     content_numbers: list[int] = []
     for lines in pages:
@@ -130,7 +137,7 @@ def build_flate_bomb(*, pages: int = 1, inflated_bytes: int = 300 * 1024 * 1024)
         objects.append(body)
         return len(objects)
 
-    font_number = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    font_number = add(_FONT)
     content_numbers = [
         add(
             b"<< /Length %d /Filter /FlateDecode >>\nstream\n%s\nendstream"
