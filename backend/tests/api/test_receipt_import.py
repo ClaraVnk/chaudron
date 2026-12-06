@@ -71,6 +71,12 @@ RECAP_LINES = [
 FAKE_JPEG = images.jpeg()
 
 
+#: The budget of the month the test recap was bought in (2026-08-02), not of the
+#: month the suite happens to run in: ``?period=month`` alone is "this month", so
+#: the budget assertions only held while CI ran in August 2026.
+_RECAP_MONTH_BUDGET = "/v1/budget?period=month&at=2026-08-02"
+
+
 async def _import_recap(
     client: httpx.AsyncClient, household: Household, *, lines: list[str] | None = None
 ) -> httpx.Response:
@@ -571,7 +577,7 @@ async def test_a_confirmed_receipt_counts_towards_the_budget(
         headers=household_headers(household),
     )
 
-    budget = await api_client.get("/v1/budget?period=month", headers=household_headers(household))
+    budget = await api_client.get(_RECAP_MONTH_BUDGET, headers=household_headers(household))
     assert budget.status_code == 200, budget.text
     body = budget.json()
     currencies = {row["currency"]: row for row in body["currencies"]}
@@ -590,9 +596,7 @@ async def test_the_line_sum_mismatch_is_reported_by_the_budget(
     household = await make_household()
     await _import_recap(api_client, household)
 
-    body = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
-    ).json()
+    body = (await api_client.get(_RECAP_MONTH_BUDGET, headers=household_headers(household))).json()
     assert body["currencies"][0]["line_sum_mismatch_count"] == 1
 
 
@@ -614,7 +618,7 @@ async def test_an_abandoned_proposal_can_be_discarded_and_stops_counting(
     proposal = (await _import_recap(api_client, household)).json()
 
     before = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
+        await api_client.get(_RECAP_MONTH_BUDGET, headers=household_headers(household))
     ).json()
     assert before["currencies"][0]["spent"] == "7.39"
 
@@ -623,9 +627,7 @@ async def test_an_abandoned_proposal_can_be_discarded_and_stops_counting(
     )
     assert deleted.status_code == 204
 
-    after = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
-    ).json()
+    after = (await api_client.get(_RECAP_MONTH_BUDGET, headers=household_headers(household))).json()
     assert after["currencies"] == []
     assert after["coverage"]["receipts_with_total"] == 0
 
