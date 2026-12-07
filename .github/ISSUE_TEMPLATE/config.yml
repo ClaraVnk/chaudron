@@ -10,10 +10,10 @@ contact_links:
   - name: Security vulnerability — do not open a public issue
     url: https://github.com/ClaraVnk/chaudron/security/advisories/new
     about: >-
-      Report privately through a GitHub security advisory, or by email to kevin@stackops.ch.
+      Report privately through a GitHub security advisory, or by email to kevin@stackops.fr.
       Never include a real API key, password or token in a report. See SECURITY.md.
   - name: Code of Conduct
     url: https://github.com/ClaraVnk/chaudron/blob/main/CODE_OF_CONDUCT.md
     about: >-
-      Conduct concerns are reported privately to kevin@stackops.ch, not through the issue
+      Conduct concerns are reported privately to kevin@stackops.fr, not through the issue
       tracker.

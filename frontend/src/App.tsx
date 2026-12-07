@@ -175,7 +175,7 @@ function Shell({ tab, onTabChange }: ShellProps) {
         <span aria-hidden="true">·</span>
         <span>
           propulsé par{' '}
-          <a href="https://stackops.ch" target="_blank" rel="noopener noreferrer">
+          <a href="https://stackops.fr" target="_blank" rel="noopener noreferrer">
             StackOps
           </a>
         </span>

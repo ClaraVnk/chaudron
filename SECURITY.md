@@ -36,7 +36,7 @@ channels:
    this repository and open a private advisory. The report stays private, the
    discussion happens in one place, and a CVE can be requested from the same
    thread if one turns out to be warranted.
-2. **Email:** kevin@stackops.ch. Use this if you cannot use GitHub, or if you
+2. **Email:** kevin@stackops.fr. Use this if you cannot use GitHub, or if you
    consider the existence of the report itself sensitive. PGP is not currently
    published; if you need an encrypted channel, ask in a first contentless email
    and one will be arranged.

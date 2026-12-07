@@ -17,6 +17,11 @@ Self-hostable food stock management with AI recipe suggestions — running on
 
 </div>
 
+> [!IMPORTANT]
+> **Project status: on hold.** Development of Chaudron is paused for now. There
+> is no public instance to sign up to; the code stays available, and you can
+> self-host it at your own risk.
+
 ---
 
 > [!WARNING]
@@ -252,7 +257,7 @@ flowchart TB
 
 Dependencies only point inward: `api → services → domain ← infra`. The domain
 layer knows nothing about SQLAlchemy, HTTP, or any model SDK — it declares
-interfaces, and infrastructure implements them. That is what makes three model
+interfaces, and infrastructure implements them. That is what makes five model
 providers possible without the recipe logic knowing any of them exist.
 
 Seventeen tables carry a `household_id`, from the very first commit — and since
@@ -367,7 +372,7 @@ podman run -d --name chaudron-db \
 
 # Backend
 cd backend && uv sync && uv run alembic upgrade head
-uv run uvicorn chaudron.api.main:app --reload            # one worker: see the warning above
+uv run uvicorn chaudron.api.main:app --reload            # dev server; several workers are fine in production
 
 # Frontend — no configuration for the dev loop: the API address defaults to the
 # origin the page is served from, and the dev server proxies it.
@@ -474,10 +479,16 @@ enumeration oracle on registration**, which went together — the reset flow is
 what made it possible for sign-up to stop distinguishing an address that has an
 account from one that does not, by moving the answer to the mailbox.
 
+Retention is closed too: a daily timer
+([`ops/chaudron-purge-retained-data.container`](ops/chaudron-purge-retained-data.container)
+and `.timer`, running `backend/scripts/purge_retained_data.py`) drops the
+inventory snapshot kept alongside each suggestion after thirty days by default
+(`--snapshot-days`; migration
+`0027` made the column droppable) and sweeps stale rate-limit buckets.
+
 Still open, and named rather than buried: no address *verification* (an account
 can be created with somebody else's address, and the message it receives is the
-only signal), and no retention policy for the inventory snapshots kept alongside
-each suggestion.
+only signal).
 
 Images are signed with cosign on publication, and the update path verifies the
 signature against the workflow identity **before** applying it — there is no

@@ -453,7 +453,7 @@ code, not in review.
 - **Question, or disagreement with an ADR** →
   [Discussions](https://github.com/ClaraVnk/chaudron/discussions).
 - **Security vulnerability** → **not an issue.** See [`SECURITY.md`](SECURITY.md):
-  private advisory, or kevin@stackops.ch.
+  private advisory, or kevin@stackops.fr.
 
 Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
