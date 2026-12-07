@@ -44,7 +44,13 @@ def build_pdf(
         objects.append(body)
         return len(objects)
 
-    font_number = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    # `/Encoding` is not optional here: `_escape` writes latin-1 bytes, and a
+    # Type1 font that names no encoding uses its built-in one, which for Helvetica
+    # is StandardEncoding -- where 0xE9 is "Ø", not "é". WinAnsiEncoding agrees
+    # with latin-1 on every accented letter French needs.
+    font_number = add(
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
+    )
 
     content_numbers: list[int] = []
     for lines in pages:
@@ -118,9 +124,13 @@ def build_flate_bomb(*, pages: int = 1, inflated_bytes: int = 300 * 1024 * 1024)
     ``zlib`` at level 9 turns the repeated unit into roughly a thousandth of its
     size, so the file on disk stays small enough to be built in milliseconds.
     """
-    # A real drawing operator rather than filler: it forces the reader to walk the
-    # inflated stream token by token, which is where the CPU goes.
-    unit = b"BT /F1 1 Tf 1 0 0 1 0 0 Tm (" + b"A" * 3000 + b") Tj ET\n"
+    # Real drawing operators rather than filler: they force the reader to walk the
+    # inflated stream token by token, which is where the CPU goes. Path operators,
+    # not text ones: a `Tj` here gets extracted, and once the reader got fast
+    # enough (pypdf 6.21) the character bound refused the document before the CPU
+    # or memory budget did -- a correct refusal, but not the one under test.
+    # The coordinates are constant so the stream still compresses a thousandfold.
+    unit = b"0 0 m " + b"1 1 l " * 500 + b"S\n"
     payload = unit * max(1, inflated_bytes // len(unit))
     compressed = zlib.compress(payload, 9)
 

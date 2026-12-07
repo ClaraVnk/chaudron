@@ -87,6 +87,17 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
     CHAUDRON_PORT=8000
 
+# Debian security updates the base tag has not been rebuilt with yet. The
+# official image is republished on its own schedule, and in between Debian ships
+# fixes the image scan below counts as fixable: in December 2026 that was PAM,
+# zlib and zstd, six HIGH findings against an image tagged two weeks earlier.
+# Upgrading here closes that gap on every build instead of waiting for the next
+# upstream push. Only packages already in the image are touched (`upgrade`, not
+# `install`), and the package lists are dropped in the same layer.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Unprivileged account. A fixed UID/GID keeps rootless volume ownership stable
 # across rebuilds and across the host's subuid range.
 RUN groupadd --system --gid 10001 chaudron \
