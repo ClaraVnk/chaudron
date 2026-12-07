@@ -41,6 +41,12 @@ from tests.support.pdfs import build_pdf
 
 IMPORT_URL = "/v1/receipts/import"
 
+#: The budget for the month the recap below was collected in. The period has to
+#: be named rather than left to default to "today": a receipt dated 2 August only
+#: counts towards August, so the default made these tests pass in August 2026 and
+#: fail every month after it.
+BUDGET_URL = "/v1/budget?period=month&at=2026-08-02"
+
 #: A drive order recap. Written from the layout French chains print rather than
 #: extracted from a real document -- no public corpus of French receipts exists
 #: (``docs/technical-notes-ingestion.md`` section 3.2) -- so this proves the
@@ -571,7 +577,7 @@ async def test_a_confirmed_receipt_counts_towards_the_budget(
         headers=household_headers(household),
     )
 
-    budget = await api_client.get("/v1/budget?period=month", headers=household_headers(household))
+    budget = await api_client.get(BUDGET_URL, headers=household_headers(household))
     assert budget.status_code == 200, budget.text
     body = budget.json()
     currencies = {row["currency"]: row for row in body["currencies"]}
@@ -590,9 +596,7 @@ async def test_the_line_sum_mismatch_is_reported_by_the_budget(
     household = await make_household()
     await _import_recap(api_client, household)
 
-    body = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
-    ).json()
+    body = (await api_client.get(BUDGET_URL, headers=household_headers(household))).json()
     assert body["currencies"][0]["line_sum_mismatch_count"] == 1
 
 
@@ -613,9 +617,7 @@ async def test_an_abandoned_proposal_can_be_discarded_and_stops_counting(
     household = await make_household()
     proposal = (await _import_recap(api_client, household)).json()
 
-    before = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
-    ).json()
+    before = (await api_client.get(BUDGET_URL, headers=household_headers(household))).json()
     assert before["currencies"][0]["spent"] == "7.39"
 
     deleted = await api_client.delete(
@@ -623,9 +625,7 @@ async def test_an_abandoned_proposal_can_be_discarded_and_stops_counting(
     )
     assert deleted.status_code == 204
 
-    after = (
-        await api_client.get("/v1/budget?period=month", headers=household_headers(household))
-    ).json()
+    after = (await api_client.get(BUDGET_URL, headers=household_headers(household))).json()
     assert after["currencies"] == []
     assert after["coverage"]["receipts_with_total"] == 0
 
